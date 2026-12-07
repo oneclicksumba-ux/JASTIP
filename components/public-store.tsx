@@ -2,29 +2,86 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { useStoreData } from './store-data'
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Clock3, MapPin, Menu, PackageCheck, Plus, ShieldCheck, Ship, ShoppingBag, Snowflake, Sparkles, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check, Clock3, MapPin, Menu, PackageCheck, Plus, ShieldCheck, Ship, ShoppingBag, Snowflake, Sparkles, X } from 'lucide-react'
 
-import { Coupon, Location, Notice, Product } from './store-types'
+import { loadCatalogPage } from '@/app/actions/catalog'
+import { ALL_SLUG, PREVIEW_SIZE } from '@/lib/catalog-config'
+import type { CatalogPage, CatalogPreview } from '@/lib/catalog'
+import { formatRupiah as rupiah } from '@/lib/utils'
+import { CatalogPagination } from './catalog-pagination'
+import type { Product } from './store-types'
 
-const rupiah = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
+type CartLine = { product: Product; quantity: number }
 
-export function PublicStore() {
-  const { products, locations, notices, coupons } = useStoreData()
-  const [cart, setCart] = useState<Record<string, number>>({})
+export function PublicStore({ catalog }: { catalog: CatalogPreview }) {
+  const { locations, notices, coupons } = useStoreData()
+  const [cart, setCart] = useState<Record<string, CartLine>>({})
   const [mobileMenu, setMobileMenu] = useState(false)
-  const [category, setCategory] = useState('Semua produk')
   const [coupon, setCoupon] = useState('')
-  const categories = ['Semua produk', ...Array.from(new Set(products.map((p) => p.category)))]
-  const visibleProducts = category === 'Semua produk' ? products : products.filter((p) => p.category === category)
-  const itemCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0)
-  const subtotal = useMemo(() => products.reduce((sum, product) => sum + product.price * (cart[product.id] || 0), 0), [products, cart])
+
+  // Katalog: tab aktif, mode "Selengkapnya", dan halaman yang sedang dibuka
+  const [activeSlug, setActiveSlug] = useState(ALL_SLUG)
+  const [expanded, setExpanded] = useState(false)
+  const [pageData, setPageData] = useState<CatalogPage | null>(null)
+  const [loadError, setLoadError] = useState(false)
+  const [isLoading, startTransition] = useTransition()
+  const latestRequest = useRef(0)
+
+  const tabs = [catalog.all, ...catalog.categories]
+  const activeTab = tabs.find((tab) => tab.slug === activeSlug) ?? catalog.all
+  const showingPage = expanded && pageData !== null
+  const visibleProducts = showingPage ? pageData.products : activeTab.products
+  const numberOffset = showingPage ? (pageData.page - 1) * pageData.pageSize : 0
+  const canExpand = expanded || activeTab.total > PREVIEW_SIZE
+
+  const fetchPage = (slug: string, page: number) => {
+    const requestId = ++latestRequest.current
+    setLoadError(false)
+    startTransition(async () => {
+      try {
+        const result = await loadCatalogPage(slug === ALL_SLUG ? null : slug, page)
+        if (requestId === latestRequest.current) setPageData(result)
+      } catch {
+        if (requestId === latestRequest.current) setLoadError(true)
+      }
+    })
+  }
+
+  const selectTab = (slug: string) => {
+    latestRequest.current++ // abaikan respons yang masih berjalan
+    setActiveSlug(slug)
+    setExpanded(false)
+    setPageData(null)
+    setLoadError(false)
+  }
+
+  const toggleExpanded = () => {
+    if (expanded) return selectTab(activeSlug)
+    setExpanded(true)
+    fetchPage(activeSlug, 1)
+  }
+
+  const changePage = (page: number) => {
+    fetchPage(activeSlug, page)
+    document.getElementById('produk')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const addToCart = (product: Product) =>
+    setCart((current) => {
+      const quantity = current[product.id]?.quantity ?? 0
+      return { ...current, [product.id]: { product, quantity: Math.min(product.stock, quantity + 1) } }
+    })
+
+  const cartLines = Object.values(cart)
+  const itemCount = cartLines.reduce((sum, line) => sum + line.quantity, 0)
+  const subtotal = cartLines.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
   const selectedCoupon = coupons.find((item) => item.code.toLowerCase() === coupon.trim().toLowerCase() && item.active)
   const total = subtotal - (selectedCoupon ? Math.round(subtotal * selectedCoupon.discount / 100) : 0)
   const message = [
     'Halo Jastip Bahari, saya ingin memesan:',
-    ...products.filter((item) => cart[item.id]).map((item) => `• ${item.name} (${cart[item.id]} ${item.unit}) — ${rupiah(item.price * cart[item.id])}`),
+    ...cartLines.map(({ product, quantity }) => `• ${product.name} (${quantity}${product.unit ? ` ${product.unit}` : ''}) — ${rupiah(product.price * quantity)}`),
     ...(selectedCoupon ? [`Kupon: ${selectedCoupon.code} (-${selectedCoupon.discount}%)`] : []),
     `Total sementara: ${rupiah(total)}`,
     'Mohon info ketersediaan dan jadwal pengantaran. Terima kasih!',
@@ -53,9 +110,12 @@ export function PublicStore() {
       <section className="benefits" aria-label="Keunggulan layanan"><div><span className="benefit-icon"><PackageCheck /></span><span><b>Pilihan terkurasi</b><small>Produk berkualitas untuk rumah</small></span></div><div><span className="benefit-icon"><Snowflake /></span><span><b>Rantai dingin terjaga</b><small>Untuk produk frozen pilihan</small></span></div><div><span className="benefit-icon"><ShieldCheck /></span><span><b>Pesan dengan tenang</b><small>Konfirmasi langsung via WhatsApp</small></span></div><div><span className="benefit-icon"><Clock3 /></span><span><b>Jadwal transparan</b><small>Informasi berangkat lebih awal</small></span></div></section>
 
       <section className="catalog-section" id="produk"><div className="section-heading"><div><div className="eyebrow"><span /> KATALOG PILIHAN</div><h2>Baik untuk hari ini.<br /><em>Siap untuk esok.</em></h2></div><p>Belanja kebutuhan yang Anda percaya. Kami bantu pilih, kemas, dan antarkan hingga titik tujuan.</p></div>
-        <div className="catalog-toolbar"><div className="category-tabs" aria-label="Filter kategori">{categories.map((item) => <button className={category === item ? 'active' : ''} key={item} onClick={() => setCategory(item)}>{item}</button>)}</div><span>{visibleProducts.length} produk tersedia <ArrowDown size={14} /></span></div>
-        <div className="product-grid">{visibleProducts.map((product, index) => <article className="product-card" key={product.id}><div className={`product-image product-image-${index % 4}`}><Image src={product.image} alt={`${product.name}, produk pilihan Jastip Bahari`} fill sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 25vw" />{product.tag && <span className="product-tag">{product.tag}</span>}<span className="product-number">0{index + 1}</span></div><div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><div className="product-bottom"><div><strong>{rupiah(product.price)}</strong><small> / {product.unit}</small></div><button className="add-button" aria-label={`Tambah ${product.name} ke pesanan`} onClick={() => setCart({ ...cart, [product.id]: Math.min(product.stock, (cart[product.id] || 0) + 1) })}><Plus size={17} /><span>Tambah</span></button></div><div className="stock-line">Tersedia <b>{product.stock}</b> {product.unit}</div></div></article>)}</div>
-        <div className="catalog-note"><span className="note-mark">i</span><p>Harga dapat berubah mengikuti ketersediaan dan jadwal kapal. Admin akan mengonfirmasi sebelum pesanan diproses.</p><a href="#cara-pesan">Selengkapnya <ArrowRight size={14} /></a></div>
+        <div className="catalog-toolbar"><div className="category-tabs" aria-label="Filter kategori">{tabs.map((tab) => <button className={activeTab.slug === tab.slug ? 'active' : ''} key={tab.slug} onClick={() => selectTab(tab.slug)}>{tab.name}</button>)}</div><span>{activeTab.total} produk tersedia <ArrowDown size={14} /></span></div>
+        <div className="product-grid" aria-busy={isLoading} style={isLoading ? { opacity: 0.6, transition: 'opacity .2s' } : undefined}>{visibleProducts.map((product, index) => <article className="product-card" key={product.id}><div className={`product-image product-image-${index % 4}`}><Image src={product.image} alt={`${product.name}, produk pilihan Jastip Bahari`} fill sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 25vw" />{product.tag && <span className="product-tag">{product.tag}</span>}<span className="product-number">{String(numberOffset + index + 1).padStart(2, '0')}</span></div><div className="product-info"><span className="product-category">{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><div className="product-bottom"><div><strong>{rupiah(product.price)}</strong>{product.unit && <small> / {product.unit}</small>}</div><button className="add-button" aria-label={`Tambah ${product.name} ke pesanan`} disabled={product.stock <= 0} onClick={() => addToCart(product)}><Plus size={17} /><span>Tambah</span></button></div><div className="stock-line">{product.stock > 0 ? <>Tersedia <b>{product.stock}</b> {product.unit}</> : 'Stok sedang habis'}</div></div></article>)}</div>
+        {loadError && <p role="alert" className="py-10 text-center text-sm text-muted-foreground">Produk belum bisa dimuat. Silakan coba lagi sebentar lagi.</p>}
+        {!loadError && visibleProducts.length === 0 && !isLoading && <p className="py-16 text-center text-sm text-muted-foreground">Belum ada produk tersedia di kategori ini.</p>}
+        {showingPage && <CatalogPagination page={pageData.page} totalPages={pageData.totalPages} disabled={isLoading} onChange={changePage} />}
+        <div className="catalog-note"><span className="note-mark">i</span><p>Harga dapat berubah mengikuti ketersediaan dan jadwal kapal. Admin akan mengonfirmasi sebelum pesanan diproses.</p>{canExpand && <a href="#produk" onClick={(event) => { event.preventDefault(); toggleExpanded() }}>{expanded ? <>Lebih ringkas <ArrowUp size={14} /></> : <>Selengkapnya <ArrowRight size={14} /></>}</a>}</div>
       </section>
 
       <section className="journey-section" id="cara-pesan"><div className="journey-image"><Image src="/jastip-products.png" alt="Pilihan bahan pangan segar dan beku yang dikemas untuk pengiriman" fill sizes="(max-width: 800px) 100vw, 50vw"/><div className="image-stamp"><span>BAIK<br />DARI<br />SUMBER</span><Ship size={20}/></div></div><div className="journey-copy"><div className="eyebrow eyebrow-light"><span /> SEDERHANA, DARI AWAL</div><h2>Anda pilih.<br /><em>Kami yang urus.</em></h2><p className="journey-intro">Titip kebutuhan lewat WhatsApp, tanpa perlu membuat akun. Kami bantu sampai pesanan tiba di lokasi.</p><div className="steps"><div><span>01</span><section><b>Pilih kebutuhan</b><p>Tambahkan produk ke daftar pesanan.</p></section></div><div><span>02</span><section><b>Kirim lewat WhatsApp</b><p>Rincian produk tersusun otomatis untuk kami.</p></section></div><div><span>03</span><section><b>Konfirmasi & tunggu</b><p>Admin mengonfirmasi harga dan jadwal kapal.</p></section></div></div><a href="#produk" className="journey-link">Mulai belanja <ArrowRight size={16}/></a></div></section>
