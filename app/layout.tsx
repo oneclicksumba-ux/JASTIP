@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next'
 import { StoreDataProvider } from '@/components/store-data'
 import { SITE } from '@/lib/site'
 import './globals.css'
+import './site-extra.css'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
@@ -34,22 +35,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+   icons: {
+    icon: [{ url: SITE.logo, type: 'image/png' }],
+    apple: SITE.logo,
   },
 }
 

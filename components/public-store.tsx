@@ -1,24 +1,29 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
 import { useRef, useState, useTransition } from 'react'
 import { useStoreData } from './store-data'
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check, Clock3, MapPin, Menu, PackageCheck, Plus, ShieldCheck, Ship, ShoppingBag, Snowflake, Sparkles, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check, Clock3, MapPin, PackageCheck, Plus, ShieldCheck, Ship, ShoppingBag, Snowflake } from 'lucide-react'
 
 import { loadCatalogPage } from '@/app/actions/catalog-actions'
 import { ALL_SLUG, PREVIEW_SIZE } from '@/lib/catalog-config'
 import type { CatalogPage, CatalogPreview } from '@/lib/catalog'
+import { mapsSearchUrl, whatsappUrl } from '@/lib/contact'
+import { SITE } from '@/lib/site'
+import type { SiteContent } from '@/lib/site-content'
 import { formatRupiah as rupiah } from '@/lib/utils'
 import { CatalogPagination } from './catalog-pagination'
+import { LocationMap } from './location-map'
+import { SiteFooter } from './site-footer'
+import { SiteHeader } from './site-header'
 import type { Product } from './store-types'
 
 type CartLine = { product: Product; quantity: number }
 
-export function PublicStore({ catalog }: { catalog: CatalogPreview }) {
-  const { locations, notices, coupons } = useStoreData()
+export function PublicStore({ catalog, content }: { catalog: CatalogPreview; content: SiteContent }) {
+  const { coupons } = useStoreData()
+  const { settings, announcements, servicePoints } = content
   const [cart, setCart] = useState<Record<string, CartLine>>({})
-  const [mobileMenu, setMobileMenu] = useState(false)
   const [coupon, setCoupon] = useState('')
 
   // Katalog: tab aktif, mode "Selengkapnya", dan halaman yang sedang dibuka
@@ -86,26 +91,21 @@ export function PublicStore({ catalog }: { catalog: CatalogPreview }) {
     `Total sementara: ${rupiah(total)}`,
     'Mohon info ketersediaan dan jadwal pengantaran. Terima kasih!',
   ].join('\n')
-  const orderUrl = `https://wa.me/?text=${encodeURIComponent(message)}`
+  const orderUrl = whatsappUrl(settings.whatsappNumber, message)
 
   return (
     <main className="storefront">
-      <div className="announcement"><span className="announcement-dot" /> Antar lintas pulau, belanja tetap mudah <span className="announcement-divider">·</span> Jadwal kapal diperbarui setiap minggu</div>
-      <header className="site-header">
-        <Link href="/" className="brand" aria-label="Jastip Waingapu, beranda"><span className="brand-icon"><Ship size={21} strokeWidth={1.8} /></span><span className="brand-copy"><b>Jastip Waingapu<span>.</span></b><small>KEBUTUHAN HARIAN LINTAS PULAU</small></span></Link>
-        <nav className={`main-nav ${mobileMenu ? 'is-open' : ''}`} aria-label="Navigasi utama"><a href="#produk" onClick={() => setMobileMenu(false)}>Produk</a><a href="#cara-pesan" onClick={() => setMobileMenu(false)}>Cara pesan</a><a href="#lokasi" onClick={() => setMobileMenu(false)}>Lokasi</a><a href="#tentang" onClick={() => setMobileMenu(false)}>Tentang kami</a></nav>
-        <div className="header-actions"><a className="nav-order" href="#produk">Lihat katalog <ArrowRight size={15} /></a><button className="mobile-menu-button" aria-label={mobileMenu ? 'Tutup menu' : 'Buka menu'} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button></div>
-      </header>
+      <SiteHeader />
 
       <section className="hero" id="tentang">
-        <Image src="/jastip-ship-bright.png" alt="Kapal pengangkut melintasi perairan Indonesia di bawah langit cerah" fill priority sizes="100vw" className="hero-image" />
+        <Image src="/jastip-ship-bright.png" alt="Kapal pengangkut jastip Waingapu melintasi perairan Sumba Timur di bawah langit cerah" fill priority sizes="100vw" className="hero-image" />
         <div className="hero-shade" />
-        <div className="hero-content"><div className="eyebrow eyebrow-light"><span /> DARI LAUT, SAMPAI KE MEJA ANDA</div><h1>Menghubungkan Anda<br />dengan <em>Semua Kebutuhan Anda.</em></h1><p>Jastip lintas pulau yang menghubungkan Anda dengan bahan pangan pilihan, segar, dan terjaga perjalanannya.</p><div className="hero-actions"><a href="#produk" className="button button-light">Jelajahi produk <ArrowRight size={17} /></a><a href="#cara-pesan" className="hero-text-link">Cara pemesanan <ArrowDown size={15} /></a></div></div>
-        <div className="hero-foot"><span><span className="live-dot" /> MELAYANI ANTAR PULAU</span><span>01° 14&apos; S — 116° 50&apos; E</span></div>
+        <div className="hero-content"><div className="eyebrow eyebrow-light"><span /> JASTIP WAINGAPU · SUMBA TIMUR</div><h1>Menghubungkan Anda<br />dengan <em>Semua Kebutuhan Anda.</em></h1><p>Jastip lintas pulau untuk Waingapu dan Sumba Timur: bahan pangan pilihan, segar, dan terjaga perjalanannya.</p><div className="hero-actions"><a href="#produk" className="button button-light">Jelajahi produk <ArrowRight size={17} /></a><a href="#cara-pesan" className="button button-light">Cara pemesanan <ArrowDown size={15} /></a></div></div>
+        <div className="hero-foot"><span><span className="live-dot" /> MELAYANI ANTAR PULAU</span><span>09° 39&apos; S — 120° 15&apos; E</span></div>
         <div className="hero-caption">PENGIRIMAN ANTAR PULAU <span>—</span> DENGAN HATI-HATI</div>
       </section>
 
-      {notices.length > 0 && <div className="notice-strip"><div className="notice-label"><Sparkles size={14} /> KABAR WAINGAPU</div><div className="notice-scroll">{notices.map((item) => <p key={item.id}><strong>{item.title}</strong> <span>{item.text}</span></p>)}</div><a href="#lokasi" aria-label="Lihat jadwal"><ArrowUpRight size={17} /></a></div>}
+      {announcements.length > 0 && <div className="notice-strip"><div className="notice-label">KABAR WAINGAPU</div><div className="notice-scroll">{announcements.map((item) => <p key={item.id}><strong>{item.title}</strong> <span>{item.body}</span></p>)}</div><a href="#lokasi" aria-label="Lihat jadwal"><ArrowUpRight size={17} /></a></div>}
 
       <section className="benefits" aria-label="Keunggulan layanan"><div><span className="benefit-icon"><PackageCheck /></span><span><b>Pilihan terkurasi</b><small>Produk berkualitas untuk rumah</small></span></div><div><span className="benefit-icon"><Snowflake /></span><span><b>Rantai dingin terjaga</b><small>Untuk produk frozen pilihan</small></span></div><div><span className="benefit-icon"><ShieldCheck /></span><span><b>Pesan dengan tenang</b><small>Konfirmasi langsung via WhatsApp</small></span></div><div><span className="benefit-icon"><Clock3 /></span><span><b>Jadwal transparan</b><small>Informasi berangkat lebih awal</small></span></div></section>
 
@@ -120,10 +120,13 @@ export function PublicStore({ catalog }: { catalog: CatalogPreview }) {
 
       <section className="journey-section" id="cara-pesan"><div className="journey-image"><Image src="/jastip-products.png" alt="Pilihan bahan pangan segar dan beku yang dikemas untuk pengiriman" fill sizes="(max-width: 800px) 100vw, 50vw"/><div className="image-stamp"><span>BAIK<br />DARI<br />SUMBER</span><Ship size={20}/></div></div><div className="journey-copy"><div className="eyebrow eyebrow-light"><span /> SEDERHANA, DARI AWAL</div><h2>Anda pilih.<br /><em>Kami yang urus.</em></h2><p className="journey-intro">Titip kebutuhan lewat WhatsApp, tanpa perlu membuat akun. Kami bantu sampai pesanan tiba di lokasi.</p><div className="steps"><div><span>01</span><section><b>Pilih kebutuhan</b><p>Tambahkan produk ke daftar pesanan.</p></section></div><div><span>02</span><section><b>Kirim lewat WhatsApp</b><p>Rincian produk tersusun otomatis untuk kami.</p></section></div><div><span>03</span><section><b>Konfirmasi & tunggu</b><p>Admin mengonfirmasi harga dan jadwal kapal.</p></section></div></div><a href="#produk" className="journey-link">Mulai belanja <ArrowRight size={16}/></a></div></section>
 
-      <section className="locations-section" id="lokasi"><div className="location-heading"><div><div className="eyebrow"><span /> TITIK LAYANAN</div><h2>Jarak bukan<br /><em>penghalang.</em></h2></div><p>Kami mengatur titik antar dan pengambilan agar pesanan sampai dengan lebih terarah.</p></div><div className="location-cards">{locations.map((location, index) => <article key={location.id} className="location-card"><div className="location-number">0{index + 1} <span>— TITIK LAYANAN</span></div><h3>{location.name}</h3><p><MapPin size={15}/>{location.detail}</p><p><Clock3 size={15}/>{location.schedule}</p><a href={`https://maps.google.com/?q=${encodeURIComponent(location.map)}`} target="_blank" rel="noreferrer">Buka peta <ArrowUpRight size={15}/></a></article>)}</div></section>
+      <section className="locations-section" id="lokasi"><div className="location-heading"><div><div className="eyebrow"><span /> TITIK LAYANAN</div><h2>Jarak bukan<br /><em>penghalang.</em></h2></div><p>Kami mengatur titik antar dan pengambilan di Waingapu dan Sumba Timur agar pesanan sampai dengan lebih terarah.</p></div>
+        {servicePoints.length > 0 && <div className="location-cards">{servicePoints.map((point, index) => <article key={point.id} className="location-card"><div className="location-number">{String(index + 1).padStart(2, '0')} <span>— TITIK LAYANAN</span></div><h3>{point.name}</h3><p><MapPin size={15}/>{point.detail}</p>{point.schedule && <p><Clock3 size={15}/>{point.schedule}</p>}<a href={mapsSearchUrl(point.mapQuery ?? `${point.name} ${SITE.serviceArea}`)} target="_blank" rel="noopener noreferrer">Buka peta <ArrowUpRight size={15}/></a></article>)}</div>}
+        <LocationMap settings={settings} />
+      </section>
 
       <section className="closing-cta"><div><div className="eyebrow eyebrow-light"><span/> ADA YANG INGIN DITITIPKAN?</div><h2>Belanja lebih dekat.<br /><em>Perjalanan lebih tenang.</em></h2></div><a className="button button-light" href="#produk">Pilih produk <ArrowRight size={17}/></a></section>
-      <footer className="site-footer"><Link href="/" className="brand footer-brand" aria-label="Jastip Waingapu, beranda"><span className="brand-icon"><Ship size={20}/></span><span className="brand-copy"><b>Jastip Waingapu<span>.</span></b><small>KEBUTUHAN HARIAN LINTAS PULAU</small></span></Link><span className="footer-note">Crafted by Oneclick Sumba Studio</span><small className="copyright">© Waingapu 2026</small></footer>
+      <SiteFooter settings={settings} />
 
       {itemCount > 0 && <div className="order-bar"><button className="cart-count" onClick={() => setCart({})} aria-label="Kosongkan pesanan"><ShoppingBag size={19}/><span>{itemCount}</span></button><div className="order-summary"><small>{itemCount} produk dipilih</small><strong>{rupiah(total)}</strong></div><div className="coupon-box"><label htmlFor="coupon-code">KUPON</label><input id="coupon-code" value={coupon} onChange={(event) => setCoupon(event.target.value)} placeholder="Masukkan kode"/><span>{selectedCoupon ? <Check size={14}/> : null}</span></div><a className="button button-whatsapp" href={orderUrl} target="_blank" rel="noreferrer">Pesan via WhatsApp <ArrowRight size={16}/></a></div>}
     </main>

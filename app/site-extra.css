@@ -1,0 +1,444 @@
+/* =====================================================================
+   Gaya tambahan: footer, peta, halaman /jastip, tombol.
+   Warna diambil dari tampilan situs:
+   latar #f3faff · judul #16436b · teks #567b91 · garis #d7e9f5 · aksen #239fe2
+   Dimuat setelah globals.css (lihat app/layout.tsx).
+   ===================================================================== */
+
+:root {
+  --wg-bg: #f3faff;
+  --wg-navy: #16436b;
+  --wg-muted: #567b91;
+  --wg-line: #d7e9f5;
+  --wg-sky: #239fe2;
+}
+
+/* ---------- Logo gambar di dalam kotak brand ---------- */
+.storefront .brand-icon.brand-logo {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  background: transparent !important;
+  border: 0;
+  box-shadow: none;
+}
+.storefront .brand-icon.brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Menu aktif di header */
+.storefront .main-nav a[aria-current='page'] {
+  color: var(--wg-navy);
+  font-weight: 600;
+}
+
+/* ---------- Tombol ---------- */
+.wg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: 1px solid var(--wg-navy);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--wg-navy);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.wg-btn:hover {
+  background: var(--wg-navy);
+  color: #fff;
+}
+.wg-btn--solid {
+  background: var(--wg-navy);
+  color: #fff;
+}
+.wg-btn--solid:hover {
+  background: #0f3354;
+  border-color: #0f3354;
+}
+.wg-btn:focus-visible,
+.sf a:focus-visible,
+.jp-faq summary:focus-visible {
+  outline: 2px solid var(--wg-sky);
+  outline-offset: 3px;
+}
+
+.wg-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wg-sky);
+}
+
+/* ---------- Peta lokasi ---------- */
+.wg-map {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  background: #fff;
+  overflow: hidden;
+}
+.wg-map-info {
+  padding: clamp(24px, 3vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wg-map-info h3 {
+  margin: 8px 0 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--wg-navy);
+}
+.wg-map-area {
+  margin: 0;
+  font-size: 14px;
+  color: var(--wg-muted);
+}
+.wg-map-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--wg-line);
+  display: grid;
+  gap: 12px;
+}
+.wg-map-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--wg-muted);
+}
+.wg-map-list svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--wg-sky);
+}
+.wg-map-list a {
+  color: var(--wg-navy);
+  text-decoration: none;
+}
+.wg-map-list a:hover {
+  text-decoration: underline;
+}
+.wg-map-actions {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wg-map-frame {
+  min-height: 380px;
+  background: var(--wg-line);
+}
+.wg-map-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  border: 0;
+}
+.wg-map-info:only-child {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Footer ---------- */
+.sf {
+  background: var(--wg-navy);
+  padding: clamp(24px, 4vw, 56px) clamp(16px, 4vw, 48px);
+}
+.sf-card {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 52px);
+  background: #fff;
+  border-radius: 6px;
+  display: grid;
+  gap: clamp(32px, 5vw, 64px);
+}
+.sf-top {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.1fr) minmax(0, 2fr) auto;
+  gap: 32px clamp(32px, 4vw, 64px);
+  align-items: start;
+}
+.sf-brand p {
+  margin: 16px 0 0;
+  max-width: 320px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--wg-muted);
+}
+.sf-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 28px 32px;
+}
+.sf-col h2 {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wg-navy);
+}
+.sf-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sf-col li,
+.sf-col a {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--wg-muted);
+  text-decoration: none;
+}
+.sf-col a:hover {
+  color: var(--wg-navy);
+  text-decoration: underline;
+}
+.sf-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--wg-line);
+  font-size: 13px;
+  color: var(--wg-muted);
+}
+
+/* ---------- Halaman /jastip ---------- */
+.jp-section + .jp-section {
+  padding-top: 0;
+}
+.jp-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+  gap: 32px clamp(32px, 6vw, 96px);
+  align-items: end;
+}
+.jp-title,
+.jp-h2 {
+  margin: 20px 0 0;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  color: var(--wg-navy);
+}
+.jp-title {
+  font-size: clamp(2.4rem, 4.6vw, 3.5rem);
+  line-height: 1.08;
+}
+.jp-h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  line-height: 1.1;
+}
+.jp-title em,
+.jp-h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--wg-muted);
+}
+.jp-lead p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--wg-muted);
+}
+.jp-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.jp-label {
+  margin-bottom: 32px;
+}
+
+.jp-card {
+  padding: 28px;
+  background: #fff;
+}
+.jp-card h3 {
+  margin: 14px 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--wg-navy);
+}
+.jp-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--wg-muted);
+}
+.jp-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+.jp-rates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+}
+.jp-rates li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 28px;
+}
+.jp-rates li + li {
+  border-top: 1px solid var(--wg-line);
+}
+.jp-rates h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--wg-navy);
+}
+.jp-rates p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--wg-muted);
+}
+.jp-rates strong {
+  flex: none;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--wg-navy);
+}
+.jp-rates-empty {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.jp-rates-empty .wg-btn {
+  margin-top: 18px;
+}
+.jp-note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--wg-muted);
+}
+
+.jp-faq {
+  background: #fff;
+}
+.jp-faq details + details {
+  border-top: 1px solid var(--wg-line);
+}
+.jp-faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 22px 28px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--wg-navy);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.jp-faq summary::-webkit-details-marker {
+  display: none;
+}
+.jp-faq summary::after {
+  content: '+';
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--wg-sky);
+}
+.jp-faq details[open] summary::after {
+  content: '–';
+}
+.jp-faq details p {
+  margin: 0;
+  padding: 0 28px 24px;
+  max-width: 760px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--wg-muted);
+}
+
+.jp-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(28px, 4vw, 48px);
+  background: #fff;
+}
+.jp-contact h2 {
+  margin: 10px 0 8px;
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--wg-navy);
+}
+.jp-contact p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--wg-muted);
+}
+.jp-contact a:not(.wg-btn) {
+  color: var(--wg-navy);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 900px) {
+  .wg-map {
+    grid-template-columns: 1fr;
+  }
+  .wg-map-frame,
+  .wg-map-frame iframe {
+    min-height: 320px;
+  }
+  .sf-top {
+    grid-template-columns: 1fr;
+  }
+  .sf-cta {
+    width: 100%;
+  }
+  .jp-head {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+@media (max-width: 560px) {
+  .jp-rates li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .wg-map-actions .wg-btn,
+  .jp-actions .wg-btn {
+    width: 100%;
+  }
+}
