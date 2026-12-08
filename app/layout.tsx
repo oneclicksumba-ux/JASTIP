@@ -35,10 +35,22 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-   icons: {
-    icon: [{ url: SITE.logo, type: 'image/png' }],
-    apple: SITE.logo,
-  },
+  
+icons: {
+  icon: [
+    {
+      url: '/Jastip-icon.png',
+      type: 'image/png',
+    },
+  ],
+  apple: [
+    {
+      url: '/Jastip-icon.png',
+      type: 'image/png',
+    },
+  ],
+},
+
 }
 
 export const viewport: Viewport = {
